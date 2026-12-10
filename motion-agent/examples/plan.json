@@ -1,0 +1,1 @@
+{"scenes":[{"id":"websocket-001","start":0,"end":5,"concept":"Comunicação bidirecional","quote":"O WebSocket mantém uma conexão aberta entre cliente e servidor.","rationale":"Visualizar o fluxo nos dois sentidos.","mode":"fullscreen","status":"pending","qa":"pending","version":1,"props":{"kind":"websocket","title":"WebSocket","labels":["Cliente","Servidor"]},"feedback":[]}]}

@@ -1,0 +1,1 @@
+Para editar, leia .agents/skills/video-editing/SKILL.md. Quando a pessoa pedir animações, leia também .agents/skills/motion-agent/SKILL.md. Não presuma aprovação: formato, temas, prévia leve e aprovação precedem a entrega final. Não gere legendas sem pedido.

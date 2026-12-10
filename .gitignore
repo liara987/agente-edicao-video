@@ -1,0 +1,45 @@
+# Mídia pessoal (vídeo/áudio/imagem) — nunca versionar
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+*.mp3
+*.wav
+*.m4a
+*.aac
+*.ogg
+*.flac
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.heic
+*.tif
+*.tiff
+# Exceção: efeito sonoro procedural do exemplo
+!.agents/skills/video-editing/assets/whoosh-lowend-260ms.wav
+
+# Legendas/dados gerados (demo sintético é exceção)
+*.srt
+*.ass
+*.vtt
+!motion-agent/examples/demo.srt
+
+# Caches, node_modules, artefatos
+node_modules/
+__pycache__/
+*.pyc
+.remotion/
+motion-agent/projects/
+motion-agent/engine/public/
+motion-agent/engine/out/
+
+# Segredos
+.env
+.env.*
+*.key
+*.pem
+*secret*
+*credential*
