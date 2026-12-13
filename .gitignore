@@ -43,3 +43,10 @@ motion-agent/engine/out/
 *.pem
 *secret*
 *credential*
+
+# Workspace privado do usuário (mídia/entregas) — apenas o README é versionado
+/workspace/*
+!/workspace/README.md
+
+# Ambiente virtual local
+/.venv/
