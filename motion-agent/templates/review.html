@@ -1,1 +1,88 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Motion Agent | Revisão</title><style>body{font:16px system-ui;background:#101827;color:#f8fafc;max-width:850px;margin:40px auto;padding:0 18px}article{background:#202d40;padding:20px;border-radius:14px;margin:20px 0}video{width:100%;max-height:420px;background:#000}textarea,select,button{font:inherit;padding:10px;border-radius:8px}textarea{box-sizing:border-box;width:100%;margin-top:12px}button{background:#ff933b;border:0;font-weight:bold;cursor:pointer}small{color:#b9c9dd}</style><h1>Motion Agent</h1><p>Revise as animações individualmente. Exporte suas decisões e entregue o JSON ao Codex. Overlays são exibidos isoladamente; confira o enquadramento no vídeo original também.</p><main></main><button id="save">Exportar review.json</button><script>const scenes=/*SCENES*/[];const decisions=[];const main=document.querySelector('main');for(const s of scenes){const a=document.createElement('article');const title=document.createElement('h2');title.textContent=s.props.title+' · '+s.start+'–'+s.end+' s';a.append(title);const desc=document.createElement('p');desc.textContent=(s.concept||'')+' | QA: '+(s.qa||'pending');a.append(desc);const v=document.createElement('video');v.controls=true;v.preload='metadata';v.src='previews/'+encodeURIComponent(s.id)+'-v'+s.version+(s.mode==='overlay'?'.webm':'.mp4');a.append(v);const sel=document.createElement('select');for(const [key,label] of Object.entries({pending:'Pendente',approved:'Aprovar',adjust:'Solicitar ajuste',rejected:'Rejeitar'})){const o=new Option(label,key);sel.add(o)}sel.value=s.status;a.append(sel);const t=document.createElement('textarea');t.placeholder='Descreva o ajuste desejado';a.append(t);decisions.push(()=>({id:s.id,version:s.version,renderFingerprint:s.renderFingerprint,status:sel.value,feedback:t.value}));main.append(a)}document.querySelector('#save').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(decisions.map(f=>f()),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='review.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};</script></html>
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion Agent | Revisão</title>
+<style>
+  :root {color-scheme:dark; --ink:#f7f5fc; --bg:#101322; --line:#414865; --accent:#73e5ff;}
+  body {font:16px/1.55 Bahnschrift, "Segoe UI", sans-serif; margin:4vh auto; max-width:880px; padding:0 20px;
+    background:radial-gradient(ellipse at top right,#23304d,var(--bg) 680px); color:var(--ink);}
+  h1 {font-size:clamp(30px,6vw,64px); line-height:1; letter-spacing:-.04em;}
+  article {border-top:1px solid var(--line); padding:20px 0; margin:20px 0;}
+  video {width:100%; max-height:480px; display:block; background:#060711; margin-bottom:14px;}
+  p,small {color:#d3d0e7;}
+  textarea,select,button {font:inherit; padding:9px; border-radius:6px;}
+  textarea {box-sizing:border-box; width:100%; margin-top:12px;}
+  button {background:var(--accent); color:#101322; border:0; font-weight:800; cursor:pointer;}
+  a {color:var(--accent);}
+  label {display:block; margin:8px 0;}
+</style>
+<h1>Revisão de motion</h1>
+<p>Confira o corte montado e depois cada cena. A nota de QA não substitui sua decisão.</p>
+<section id="montage" hidden><h2>Montagem</h2><video controls preload="metadata" src="preview.mp4"></video></section>
+<main></main>
+<button id="save">Exportar decisões</button>
+<script>
+const scenes = /*SCENES*/[];
+const hasPreview = /*HAS_PREVIEW*/false;
+document.querySelector('#montage').hidden = !hasPreview;
+if (!hasPreview) document.querySelector('#montage video').removeAttribute('src');
+const decisions = [];
+const main = document.querySelector('main');
+for (const s of scenes) {
+  const article = document.createElement('article');
+  const title = document.createElement('h2');
+  title.textContent = `${s.props.title} · ${s.start}–${s.end} s · v${s.version}`;
+  article.append(title);
+  const note = document.createElement('p');
+  note.textContent = `${s.concept || ''} | QA: ${s.qa || 'pending'}`;
+  if (s.evaluation?.score != null) note.textContent += ` (${s.evaluation.score}/100)`;
+  if (s.evaluation?.recommendation) note.textContent += ` — ${s.evaluation.recommendation}`;
+  if (s.evaluation?.attempt_limit_reached) note.textContent += ' · Limite de refinamento atingido.';
+  article.append(note);
+  if (s.renderFingerprint) {
+    const video = document.createElement('video');
+    video.controls = true;
+    video.preload = 'metadata';
+    video.src = `previews/${encodeURIComponent(s.id)}-v${s.version}${s.mode === 'fullscreen' ? '.mp4' : '.webm'}`;
+    article.append(video);
+  }
+  if (s.evaluation?.image) {
+    const link = document.createElement('a');
+    link.href = `previews/${encodeURIComponent(s.evaluation.image)}`;
+    link.textContent = 'Quadros da avaliação';
+    article.append(link);
+  }
+  const choiceLabel = document.createElement('label');
+  choiceLabel.textContent = 'Decisão ';
+  const choice = document.createElement('select');
+  for (const [key,label] of Object.entries({pending:'Pendente',approved:'Aprovar',adjust:'Solicitar ajuste',rejected:'Rejeitar'})) {
+    choice.add(new Option(label,key));
+  }
+  choice.value = s.status;
+  choiceLabel.append(choice);
+  const comment = document.createElement('textarea');
+  comment.placeholder = 'O que funcionou? O que deve mudar?';
+  comment.setAttribute('aria-label','Comentário sobre a cena');
+  const rememberLabel = document.createElement('label');
+  const remember = document.createElement('input');
+  remember.type = 'checkbox';
+  rememberLabel.append(remember,' Usar este comentário como preferência futura');
+  article.append(choiceLabel,comment,rememberLabel);
+  decisions.push(() => choice.value === s.status && !comment.value.trim() ? null : ({
+    id:s.id, version:s.version, renderFingerprint:s.renderFingerprint,
+    status:choice.value, feedback:comment.value.trim(), remember:remember.checked,
+  }));
+  main.append(article);
+}
+document.querySelector('#save').onclick = () => {
+  const json = JSON.stringify(decisions.map(read => read()).filter(Boolean),null,2);
+  const url = URL.createObjectURL(new Blob([json],{type:'application/json'}));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'review.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+};
+</script>
+</html>

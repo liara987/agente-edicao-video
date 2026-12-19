@@ -1,12 +1,14 @@
 import React from 'react';
 import {AbsoluteFill,useCurrentFrame,useVideoConfig,interpolate,spring} from 'remotion';
 import {generated} from './generated';
+import {Editorial,editorialScenes} from './examples/editorial';
 export type SceneProps={width:number;height:number;fps:number;durationInFrames:number;kind:string;title:string;labels?:string[];values?:number[];unit?:string;mode:'fullscreen'|'overlay';[key:string]:unknown};
 const clamp={extrapolateLeft:'clamp',extrapolateRight:'clamp'} as const;
 export const Motion:React.FC<SceneProps>=(p)=>{
  const f=useCurrentFrame(),{fps,durationInFrames,width,height}=useVideoConfig();
  const enter=spring({frame:f,fps,config:{damping:18,stiffness:95}});const fade=Math.min(interpolate(f,[0,10],[0,1],clamp),interpolate(f,[Math.max(0,durationInFrames-10),durationInFrames-1],[1,0],clamp));
  const Custom=generated[p.kind]; if(Custom)return <Custom {...p}/>;
+ if(Object.hasOwn(editorialScenes,p.kind))return <Editorial {...p}/>;
  const portrait=height>width, w=portrait?820:1500, h=portrait?1050:760;
  const labels=p.labels??[]; const values=p.values??[];const max=Math.max(1,...values.map(Math.abs));
  const progress=interpolate(f,[10,Math.max(11,durationInFrames*.68)],[0,1],clamp);
