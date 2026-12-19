@@ -293,9 +293,10 @@ YouTube” → temas → prévia do tema escolhido → aprovação → final em
 - **Motion graphics contextuais** (diagramas, tipografia cinética sobre a
   fala) usam o motor Remotion em `motion-agent/` — veja
   [`motion-agent/README.md`](motion-agent/README.md) e
-  [`motion-agent/AGENTS.md`](motion-agent/AGENTS.md). Exige Node 22
-  (item 1.5) e segue o mesmo princípio: preview por cena → sua aprovação →
-  export só com confirmação explícita.
+  [`motion-agent/AGENTS.md`](motion-agent/AGENTS.md). O novo fluxo é storyboard
+  → prévia montada → avaliação com evidências → sua aprovação. Consulte o
+  [catálogo de estilos](motion-agent/references/animation-catalog.md) e as
+  [dez demonstrações reproduzíveis](motion-agent/README.md#dez-demos).
 
 ## 6. Estrutura do repositório
 
@@ -311,11 +312,13 @@ agente-edicao-video/
 │   └── motion-agent/         # skill-índice do motor
 ├── motion-agent/
 │   ├── AGENTS.md             # fluxo criativo de motion
-│   ├── scripts/motion.py     # CLI init/render/apply/export
+│   ├── scripts/motion.py     # CLI storyboard, render, avaliação e exportação
 │   ├── scripts/scene_plan.py # parsing/validação de plano de cenas
 │   ├── templates/review.html # página local de revisão por cena
 │   ├── engine/               # Remotion (Node 22)
-│   └── examples/             # demo sintética
+│   ├── references/           # pesquisa e catálogo visual
+│   ├── evaluation/           # rubrica, auditoria e exemplos de revisão
+│   └── examples/             # demos sintéticas reproduzíveis
 └── THIRD_PARTY/              # licenças de materiais derivados
 ```
 

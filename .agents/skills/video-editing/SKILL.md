@@ -25,6 +25,8 @@ description: >-
 
 # Video editing (ffmpeg + word-level captions)
 
+For a new or revised animated cut, ask “Você quer um tom engraçado ou técnico?” before planning animation, unless the user already chose the tone for that version. Use `motion-agent/DIRECAO-VISUAL.md` to route the choice. Meme editing is opt-in and does not enable captions.
+
 ## Workflow for every new video cut
 
 1. **Ask format before themes.** If the user has not already chosen, ask: “Você quer um corte longo (16:9, mais de 10 minutos) ou curto (9:16, até 3 minutos)?” Wait for the answer; never infer it from the input aspect ratio or duration.

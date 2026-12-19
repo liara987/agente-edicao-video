@@ -5,6 +5,7 @@ caminho de asset de preview e validação do plano.
 """
 import hashlib
 import json
+import math
 import re
 
 
@@ -34,13 +35,16 @@ def parse_srt(p):
 def fingerprint(s):
     """Hash estável dos campos editoriais da cena (detecta renders obsoletos)."""
     data = {k: s.get(k) for k in ('id', 'start', 'end', 'version', 'mode', 'props')}
+    for key in ('placement', 'storyboard'):
+        if key in s:
+            data[key] = s[key]
     return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
 
 
-def asset(p, s):
+def asset(p, s, folder='previews'):
     """Caminho do arquivo de preview renderizado da cena no projeto p."""
-    ext = 'webm' if s['mode'] == 'overlay' else 'mp4'
-    return p / 'previews' / f"{s['id']}-v{s['version']}.{ext}"
+    ext = 'mp4' if s['mode'] == 'fullscreen' else 'webm'
+    return p / folder / f"{s['id']}-v{s['version']}.{ext}"
 
 
 def validate(plan, meta):
@@ -52,10 +56,14 @@ def validate(plan, meta):
             raise ValueError('ID inválido ou duplicado')
         ids.add(s['id'])
         a, b = s['start'], s['end']
-        if not 0 <= a < b <= meta['duration'] + .001 or a < last or b - a < .2:
+        if not all(math.isfinite(v) for v in (a,b)) or not 0 <= a < b <= meta['duration'] + .001 or a < last or b - a < .2:
             raise ValueError(f"Intervalo inválido: {s['id']}")
         last = b
-        if (s['mode'] not in ('fullscreen', 'overlay')
+        if (s['mode'] not in ('fullscreen', 'overlay', 'pip')
                 or s['status'] not in ('pending', 'approved', 'rejected', 'adjust')
-                or not isinstance(s['version'], int) or s['version'] < 1):
+                or type(s['version']) is not int or s['version'] < 1):
             raise ValueError('Cena inválida')
+        if s['mode'] == 'pip':
+            x, y, w, h = (s['placement'][k] for k in ('x','y','width','height'))
+            if not (0 <= x < 1 and 0 <= y < 1 and 0 < w <= 1-x and 0 < h <= 1-y):
+                raise ValueError('PiP: retângulo normalizado inválido')

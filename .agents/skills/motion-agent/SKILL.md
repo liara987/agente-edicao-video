@@ -6,30 +6,25 @@ description: >-
   (ex.: "anima este trecho", "motion graphics", "overlay animado").
 ---
 
-# Motion Agent
+# Motion Agent: direção de arte programática
 
-Motor local em `motion-agent/` relativo à raiz deste repositório: `motion-agent/scripts/motion.py` (CLI), `motion-agent/engine/` (projeto Remotion) e skills locais em `motion-agent/.agents/skills/`.
+Use o motor local `motion-agent/` e leia `motion-agent/AGENTS.md`. O objetivo é tornar uma transformação compreensível, não decorar a fala. Preserve voz, respiros, identidade e trechos humanos que a câmera explica melhor. Legendas só sob pedido.
 
-## Leitura obrigatória antes de trabalhar
+Antes de planejar animações para uma versão nova ou revisada, pergunte “Você quer um tom engraçado ou técnico?” se o tom ainda não foi escolhido para essa versão. Siga a rota escolhida em `motion-agent/DIRECAO-VISUAL.md`. A rota Engraçado pode misturar SFX à voz original sem alterar seu tempo; a rota Técnica mantém o áudio original sem SFX por padrão.
 
-1. `motion-agent/AGENTS.md` — fluxo obrigatório (init → plano → componentes → render → QA → review → apply → export).
-2. `motion-agent/README.md` — pré-requisitos, comandos Windows e limites.
-3. Subskills em `motion-agent/.agents/skills/<nome>/SKILL.md` conforme a etapa: transcript-analysis, visual-opportunity-detector, creative-director, motion-designer, technical-illustrator, timeline-composer, visual-review, feedback-manager.
+## Sequência obrigatória
 
-## Setup
+1. **Analisar:** leia a fala inteira e marque intenção, tom, público, conceito, relação causal e âncoras no relógio do corte. Use transcrição interna JSON ou SRT fornecido; não entregue legendas por padrão.
+2. **Idear:** para cada intervenção, compare pelo menos duas representações, incluindo manter a câmera quando fizer sentido. Escolha pelo ganho, precisão, variedade e custo. Não copie estilos reconhecíveis nem invente um avatar da apresentadora.
+3. **Dirigir:** anote referências, composição, paleta, tipografia, luz, profundidade, enquadramento, transição e ritmo. Valide um quadro-chave em cada proporção planejada. Se imagem não informa ou não cabe na área segura, reformule.
+4. **Planejar:** escreva fala → ação → resultado, estados de entrada/saída e eventos com timestamps. Compile com `storyboard`. Defina a colocação de fullscreen, overlay ou PiP no corte.
+5. **Renderizar:** componha com Remotion e os componentes existentes; cenas novas entram no registry. Render por frame/fps, sem runtime de rede, interação, relógio ou seed não fixa. Renderize prévias pequenas, reuse cache, mantenha fonte e áudio.
+6. **Avaliar:** rode `evaluate`, olhe frames/vídeo e a montagem, e envie justificativas. 85/100 e nenhum bloqueio liberam a revisão; não liberam exportação. Se falhar, refine só a cena afetada até o limite. Só aplique decisões reais; final depois de aprovação explícita da versão.
 
-```bash
-npm ci --prefix motion-agent/engine
-```
+## Carregue só o necessário
 
-Depois rode o CLI a partir da raiz do repositório (ex.: `python motion-agent/scripts/motion.py init --project demo --video ... --srt ...`). O Remotion pode baixar Chromium no primeiro render.
-
-## Regras de transcrição e legendas
-
-- Para análise de fala, use transcrição interna em JSON/texto (projects/<nome>/transcript.json ou arquivos de trabalho); não é entrega de legenda.
-- SRT externo do usuário ou transcrição gerada pelo agente (ex.: faster-whisper) pode ser usado como transcrição interna quando a pessoa pedir animação.
-- Não produza arquivo de legenda (SRT/ASS/VTT) nem burn-in como saída por padrão; somente quando legendas forem explicitamente pedidas como entregável, seguindo a política da skill video-editing.
-
-## Limites
-
-Aprovação humana por cena; nunca exportar sem confirmação explícita. Áudio original preservado; sem assets externos sem licença; componentes determinísticos (frame/fps), sem rede ou aleatoriedade não semeada.
+- Art direction: `motion-agent/DIRECAO-VISUAL.md`, `references/animation-catalog.md`, `references/visual-references.md`, `references/visual-metaphors.md`.
+- Planejamento: `storyboards/README.md` e subskills de transcrição, oportunidade e direção.
+- Implementação: `references/motion-principles.md`, `engine/src/design-system/README.md`, subskills motion-designer e technical-illustrator.
+- Timeline e entrega: `motion-agent/README.md` e subskill timeline-composer.
+- QA e aprendizado: `evaluation/visual-rubric.md`, subskills visual-review e feedback-manager, exemplos aprovados/rejeitados quando pertinentes.

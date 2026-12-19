@@ -1,39 +1,53 @@
-# Motion Agent — MVP para agente de IA
-Agente local para transformar falas em motion graphics. O agente de IA (Codex, Claude, Gemini, Devin ou equivalente) é o orquestrador; não há serviço de IA separado. O motor inicial é Remotion; HyperFrames fica como extensão futura. Integração FilmCraft via MP4 + SRT, não via API proprietária.
+# Motion Agent — direção de arte programática
 
-## Windows / PowerShell
-Pré-requisitos: Python 3.10+, Node 20 ou 22, FFmpeg e ffprobe no PATH, um agente de IA com acesso ao terminal (Codex CLI, Claude Code, Gemini CLI, Devin CLI ou extensão equivalente). Extraia o ZIP em D: se desejar. Abra a pasta no agente.
+O agente interpreta a fala, estuda referências e cria a cena. O CLI valida, renderiza e integra B-roll ao corte com Remotion, React, FFmpeg e FFprobe, sem API de modelo separada.
+
+## Setup no Windows
+
+Python 3.10+, Node 20/22, FFmpeg e FFprobe no PATH. Na raiz do repositório:
+
 ```powershell
 npm ci --prefix motion-agent/engine
 ```
-Remotion pode baixar Chromium no primeiro render. Confira sua licença: https://www.remotion.dev/license. Instalação requer rede. Se quiser complementar as skills locais com as oficiais, consulte https://github.com/remotion-dev/skills.
 
-## Uso
-Peça ao agente: “Leia AGENTS.md e use as skills locais. Analise meu vídeo em D:\videos\corte.mp4 e o SRT correspondente. Crie animações contextuais originais, renderize previews, valide e abra a revisão. Não exporte sem minha aprovação.”
-O agente deve criar o plano, gerar componentes e executar os comandos. Você pode também usar o CLI manualmente:
+O Remotion pode baixar um navegador no setup. Para usar Chrome já instalado, passe `--browser-executable` ou defina `MOTION_BROWSER`. Consulte a [licença do Remotion](https://www.remotion.dev/license).
+
+## Pipeline
+
+Leia as [instruções](AGENTS.md) e o [contrato de storyboard](storyboards/README.md). No CLI, `init` recebe o **corte-base na resolução final**, com o enquadramento escolhido. A saída não transforma automaticamente horizontal em vertical.
+
+Para cortes engraçados de live, veja a [direção de Humor de Live](references/humor-de-live.md) e o [catálogo de memes em vídeo](references/memes-em-video.md). Esse fluxo pode usar a câmera, clipes e SFX separados da voz, sem substituir a rota técnica do Remotion.
+
 ```powershell
-python motion-agent/scripts/motion.py init --project corte1 --video 'D:\videos\corte.mp4' --srt 'D:\videos\corte.srt'
-# O agente preenche motion-agent/projects/corte1/plan.json
+python motion-agent/scripts/motion.py init --project corte1 --video 'D:\videos\corte.mp4' --transcript fala.json
+python motion-agent/scripts/motion.py storyboard --project corte1 --storyboard brief.json
 python motion-agent/scripts/motion.py render --project corte1
+python motion-agent/scripts/motion.py preview --project corte1
+python motion-agent/scripts/motion.py evaluate --project corte1
+# Depois de inspecionar as cenas e a montagem:
+python motion-agent/scripts/motion.py evaluate --project corte1 --assessment notas.json
 Start-Process motion-agent/projects/corte1/review.html
 python motion-agent/scripts/motion.py apply --project corte1 --review "$HOME\Downloads\review.json"
 # Após QA e autorização explícita:
-python motion-agent/scripts/motion.py export --project corte1
+python motion-agent/scripts/motion.py export --project corte1 --confirm --output 'D:\Videos finais\Corte.mp4'
 ```
-Se não houver SRT, use Whisper local (instalação separada): `whisper video.mp4 --language Portuguese --output_format srt`. Para FilmCraft, utilize o SRT do corte, não da live completa. Se os tempos ainda forem da live, converta primeiro.
 
-## Demo sem vídeo próprio
+É possível importar SRT existente com `--srt`; não crie nem queime legendas por padrão. Os planos legados em `examples/plan.json` continuam aceitos e renderizam no tamanho de entrada. Planos do storyboard usam prévia reduzida e render nativo para exportação, sem ampliar B-roll de baixa resolução.
+
+`--id` restringe `render` e `evaluate`. `--preview-edge` controla o lado curto da prévia (360 por padrão); escolha antes do primeiro render da versão. `--concurrency` e `--timeout` limitam recursos. O pacote, código e assets públicos entram na chave de cache; o bundle é compartilhado por conteúdo. Alterações no motor invalidam conservadoramente até cenas não relacionadas. Preserve o snapshot usado na revisão e evite escritas simultâneas no mesmo projeto.
+
+## Dez demos
+
 ```powershell
-ffmpeg -f lavfi -i color=c=gray:s=1080x1920:r=30 -t 6 -c:v libx264 -pix_fmt yuv420p motion-agent/examples/demo.mp4
-python motion-agent/scripts/motion.py init --project demo --video motion-agent/examples/demo.mp4 --srt motion-agent/examples/demo.srt
-Copy-Item motion-agent/examples/plan.json motion-agent/projects/demo/plan.json -Force
-python motion-agent/scripts/motion.py render --project demo
-Start-Process motion-agent/projects/demo/review.html
+python motion-agent/examples/demos.py --project vitrine-motion
+# Opcionais: --landscape, --concurrency 4 e --browser-executable 'C:\...\chrome.exe'
 ```
-Demo é silenciosa; a animação ilustra o texto fictício do SRT. O motor inclui WebSocket, comparison e tipografia/lista (kind typography). Componentes inéditos são escritos pelo agente em generated.tsx ou arquivos importados.
+
+Gera `review.html`, `preview.mp4` e dez clipes isolados em `projects/vitrine-motion/previews/`. As demos usam roteiro sintético e trilha silenciosa: testam timing visual, mas não simulam a narração da apresentadora. Somente código e receita entram no Git; a mídia resultante é local. Veja [os resultados da revisão](evaluation/demo-review.md) e [a auditoria da mudança](evaluation/audit.md).
 
 ## Revisão e limites
-A página HTML é local e exporta decisões; não executa o agente automaticamente. Para ajustes, entregue review.json ao agente. O agente incrementa a versão, ajusta o componente e renderiza somente o ID. A exportação bloqueia cenas não resolvidas e aprovadas sem QA. QA é inspeção pelo agente, não um classificador automático. Previews são isolados, não uma timeline completa; verifique overlays contra o vídeo original. Exportação reencoda vídeo H.264 e copia áudio (entrada MP4 com AAC recomendada); não inclui efeitos sonoros. O fingerprint cobre metadados de cena, não alterações transitivas no código, portanto mantenha componentes aprovados imutáveis. Não há detector automático de rosto nem integração direta com FilmCraft; o agente deve avaliar frames. A paleta inicial é sugestão editável.
 
-## Referências
-Remotion, skills oficiais, FFmpeg e HyperFrames (links em AGENTS.md). Princípios: edição educativa, diagramas progressivos, tipografia cinética, revisão humana por cena. Não depende dos repositórios experimentais mencionados na pesquisa anterior.
+- A [rubrica visual](evaluation/visual-rubric.md) combina diagnóstico técnico e notas com evidências. Sem um avaliador que veja o render, não há nota estética. `passed` não é aprovação humana.
+- `apply` guarda decisão, versão e motivo; `feedback` compila apenas comentários autorizados para uso futuro. Antes/depois: [caso C23](evaluation/rejected-examples/c23.md).
+- Fullscreen, transparência e PiP compartilham o compositor. Confira faces e áreas seguras reais. O MP4 é H.264, copia áudio (AAC recomendado) e não inclui efeitos. Use base de pixels quadrados com timestamps normalizados; trate HDR, multicâmera e reenquadramento antes.
+- Consulte [referências](references/visual-references.md), [catálogo](references/animation-catalog.md) e [design system](engine/src/design-system/README.md) conforme o problema, não como templates fixos.
